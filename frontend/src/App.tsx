@@ -44,6 +44,25 @@ export default function App() {
   );
   const [deleting, setDeleting] = useState<Application | null>(null);
   const [busy, setBusy] = useState(false);
+  const listHeading = useRef<HTMLHeadingElement>(null);
+  const [editingFocus, setEditingFocus] = useState<"company" | "follow_up_on">(
+    "company",
+  );
+  function openEditor(
+    application: Application | null,
+    focus: "company" | "follow_up_on" = "company",
+  ) {
+    setEditingFocus(focus);
+    setEditing(application);
+  }
+  function openApplications(status: Status | "All" = "All") {
+    setSearch("");
+    setFilter(status);
+    setView("applications");
+  }
+  useEffect(() => {
+    if (view === "applications") listHeading.current?.focus();
+  }, [view]);
   const deleteDialog = useRef<HTMLDialogElement>(null);
   async function load() {
     setLoading(true);
@@ -130,7 +149,7 @@ export default function App() {
           </button>
           <button
             className={view === "applications" ? "selected" : ""}
-            onClick={() => setView("applications")}
+            onClick={() => openApplications()}
           >
             <ClipboardList size={18} /> Applications{" "}
             <span>{applications.length}</span>
@@ -173,7 +192,7 @@ export default function App() {
           </div>
           <button
             className="btn btn-primary add-button"
-            onClick={() => setEditing(null)}
+            onClick={() => openEditor(null)}
           >
             <Plus size={18} /> New application
           </button>
@@ -208,30 +227,41 @@ export default function App() {
               {[
                 {
                   label: "Total applications",
+                  filter: "All" as const,
                   value: applications.length,
                   caption: "Opportunities on your radar",
                   icon: <ClipboardList size={18} />,
                 },
                 {
                   label: "Applied",
+                  filter: "Applied" as const,
                   value: count("Applied"),
                   caption: "Your next chapter is out there",
                   icon: <ArrowUpRight size={18} />,
                 },
                 {
                   label: "Interviews",
+                  filter: "Interview" as const,
                   value: count("Interview"),
                   caption: "A chance to tell your story",
                   icon: <CalendarDays size={18} />,
                 },
                 {
                   label: "Offers",
+                  filter: "Offer" as const,
                   value: count("Offer"),
                   caption: "Hard work opening doors",
                   icon: <Check size={18} />,
                 },
               ].map((stat) => (
-                <article className="stat-card" key={stat.label}>
+                <button
+                  type="button"
+                  className="stat-card"
+                  key={stat.label}
+                  onClick={() => openApplications(stat.filter)}
+                  disabled={loading}
+                  aria-label={`View ${stat.filter === "All" ? "all" : stat.filter.toLowerCase()} applications`}
+                >
                   <div>
                     <span>{stat.label}</span>
                     {stat.icon}
@@ -240,7 +270,10 @@ export default function App() {
                     {loading ? "—" : stat.value.toString().padStart(2, "0")}
                   </strong>
                   <small>{stat.caption}</small>
-                </article>
+                  <span className="card-action">
+                    View applications <ArrowUpRight size={13} />
+                  </span>
+                </button>
               ))}
             </section>
             <section className="insights-grid">
@@ -248,22 +281,31 @@ export default function App() {
                 <div className="section-heading">
                   <div>
                     <h2>Your application journey</h2>
-                    <p>A clear view of where things stand.</p>
+                    <p>Select a status to view its applications.</p>
                   </div>
-                  <span className="soft-label">All time</span>
+                  <span className="period-caption">
+                    All recorded applications
+                  </span>
                 </div>
                 <div className="pipeline-bars">
                   {statuses.map((status) => (
-                    <div className="pipeline-column" key={status}>
+                    <button
+                      type="button"
+                      className="pipeline-column"
+                      key={status}
+                      disabled={loading}
+                      onClick={() => openApplications(status)}
+                      aria-label={`Show ${status.toLowerCase()} applications`}
+                    >
                       <strong>{count(status)}</strong>
-                      <div
+                      <span
                         className={`pipeline-bar ${statusClass(status)}`}
                         style={{
                           height: `${Math.max(5, (count(status) / Math.max(1, applications.length)) * 90)}px`,
                         }}
                       />
                       <span>{status}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </article>
@@ -280,7 +322,7 @@ export default function App() {
                     <button
                       className="followup-item"
                       key={a.id}
-                      onClick={() => setEditing(a)}
+                      onClick={() => openEditor(a)}
                     >
                       <span className="date-block">
                         {new Date(`${a.follow_up_on}T12:00:00`).getDate()}
@@ -304,21 +346,41 @@ export default function App() {
                   <div className="followup-empty">
                     No follow-ups yet.
                     <br />
-                    <span>Add a date when you save an application.</span>
+                    <span>
+                      Open an application and use “Set follow-up” to choose a
+                      date.
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-light mt-3"
+                      disabled={loading}
+                      onClick={() =>
+                        applications.length
+                          ? openApplications()
+                          : openEditor(null)
+                      }
+                    >
+                      {applications.length
+                        ? "Choose an application"
+                        : "Add an application"}
+                    </button>
                   </div>
                 )}
               </article>
             </section>
           </>
         )}
-        <section className="panel application-panel">
+        <section
+          className="panel application-panel"
+          aria-labelledby="applications-heading"
+        >
           <div className="section-heading">
             <div>
-              <h2>
+              <h2 id="applications-heading" ref={listHeading} tabIndex={-1}>
                 Your applications{" "}
                 <span className="count-badge">{applications.length}</span>
               </h2>
-              <p>From your first idea to your next opportunity.</p>
+              <p>Open a company to edit it. Use Set follow-up to add a date.</p>
             </div>
             <div className="search-box">
               <Search size={17} />
@@ -365,7 +427,7 @@ export default function App() {
               {!applications.length && (
                 <button
                   className="btn btn-primary mt-3"
-                  onClick={() => setEditing(null)}
+                  onClick={() => openEditor(null)}
                 >
                   Add your first application
                 </button>
@@ -396,7 +458,7 @@ export default function App() {
                           <div>
                             <button
                               className="company-name"
-                              onClick={() => setEditing(a)}
+                              onClick={() => openEditor(a)}
                             >
                               {a.company}
                             </button>
@@ -417,17 +479,27 @@ export default function App() {
                       </td>
                       <td>{dateLabel(a.applied_on)}</td>
                       <td>
-                        <span
-                          className={
-                            a.follow_up_on &&
-                            a.follow_up_on < localToday() &&
-                            !["Offer", "Rejected"].includes(a.status)
-                              ? "overdue"
-                              : ""
-                          }
+                        <button
+                          type="button"
+                          className="followup-date"
+                          aria-label={`${a.follow_up_on ? "Change" : "Set"} follow-up for ${a.company}`}
+                          onClick={() => openEditor(a, "follow_up_on")}
                         >
-                          {dateLabel(a.follow_up_on)}
-                        </span>
+                          <span
+                            className={
+                              a.follow_up_on &&
+                              a.follow_up_on < localToday() &&
+                              !["Offer", "Rejected"].includes(a.status)
+                                ? "overdue"
+                                : ""
+                            }
+                          >
+                            {a.follow_up_on
+                              ? dateLabel(a.follow_up_on)
+                              : "Set follow-up"}
+                          </span>
+                          <CalendarDays size={13} />
+                        </button>
                       </td>
                       <td>
                         <div className="row-actions">
@@ -445,7 +517,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Edit ${a.company}`}
-                            onClick={() => setEditing(a)}
+                            onClick={() => openEditor(a)}
                           >
                             <Pencil size={16} />
                           </button>
@@ -479,6 +551,7 @@ export default function App() {
       {editing !== undefined && (
         <ApplicationForm
           application={editing}
+          initialFocus={editingFocus}
           onClose={() => setEditing(undefined)}
           onSaved={saved}
         />

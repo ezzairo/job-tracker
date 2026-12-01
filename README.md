@@ -15,6 +15,8 @@ This is a portfolio learning project developed with Codex assistance. Mohamed sh
 - Save company, job title, location, job link, dates, and notes.
 - Search company, role, or location; filter by status.
 - See counts, the status distribution, and upcoming/overdue follow-ups.
+- Click a dashboard card or chart status to open the matching applications.
+- Use **Set follow-up** in a row to open the form with its date field focused.
 - Reload the page without losing data: applications are stored in MySQL.
 - Use a responsive interface with keyboard-accessible native dialogs.
 
@@ -97,7 +99,7 @@ docker compose exec frontend npm run build
 
 If the containers are not running, use `docker compose run --rm --no-deps` in place of `docker compose exec`.
 
-Backend tests use a separate **in-memory SQLite database**, forced in `phpunit.xml`; they do not erase your MySQL records. Frontend tests cover search/filtering, creating records, server validation errors, delete confirmation, and retrying a failed load. Backend tests cover the API lifecycle, validation, optional fields, missing records, and idempotent demo data. GitHub Actions repeats the tests and frontend build.
+Backend tests use a separate **in-memory SQLite database**, forced in `phpunit.xml`; they do not erase your MySQL records. Frontend tests cover search/filtering, creating records, server validation errors, delete confirmation, retrying a failed load, dashboard shortcuts, keyboard navigation, and follow-up date editing. Backend tests cover the API lifecycle, validation, optional fields, missing records, and idempotent demo data. GitHub Actions repeats the tests and frontend build.
 
 For a browser test against the running app, install Node 24 on your host, then run from `frontend/`:
 
@@ -107,7 +109,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The test creates a uniquely named fictional application, checks persistence after reload, edits it, tests the mobile layout and Escape key, and deletes that record. Use a development database. If a run fails midway, delete any record starting with `Browser test` manually.
+The dashboard browser tests use a mocked API to check shortcuts and follow-up editing at desktop and mobile sizes. The application lifecycle test uses the real API and creates a uniquely named fictional application, checks persistence after reload, edits it, tests the mobile layout and Escape key, and deletes that record. Use a development database. If a run fails midway, delete any record starting with `Browser test` manually.
 
 `npm run build` creates `frontend/dist`; it does not start a backend or deploy the application. This repository provides a local development setup, not public production hosting.
 

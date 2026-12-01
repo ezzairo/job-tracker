@@ -765,3 +765,63 @@ h1 {
 .application-table th {
   position: relative;
 }
+
+/* Dashboard summaries are entry points into the application list. */
+.stat-card {
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.stat-card:hover:not(:disabled),
+.stat-card:focus-visible {
+  border-color: #65926b;
+  box-shadow: 0 3px 12px #2d684f12;
+}
+.card-action {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #376b4c;
+  font-size: 11px;
+  margin-top: 15px;
+}
+.pipeline-column {
+  background: none;
+  border: 0;
+  padding: 5px;
+  color: inherit;
+  border-radius: 5px;
+}
+.pipeline-column:hover:not(:disabled),
+.pipeline-column:focus-visible {
+  background: #f0f5e9;
+}
+.pipeline-bar {
+  display: block;
+}
+.period-caption {
+  font-size: 10px;
+  color: #737f6b;
+}
+.followup-empty .btn {
+  display: block;
+}
+.followup-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 7px 0;
+  color: #386b4e;
+  background: none;
+  font-size: inherit;
+  text-align: left;
+}
+.followup-date:hover {
+  text-decoration: underline;
+}
+/* Leave room above the tallest chart button for its count. */
+.pipeline-bars { height: 180px; padding-top: 28px; }

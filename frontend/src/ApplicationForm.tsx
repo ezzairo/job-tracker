@@ -7,11 +7,13 @@ import type { Application, ApplicationInput } from "./types";
 
 interface Props {
   application: Application | null;
+  initialFocus?: "company" | "follow_up_on";
   onClose: () => void;
   onSaved: (application: Application) => void;
 }
 export default function ApplicationForm({
   application,
+  initialFocus = "company",
   onClose,
   onSaved,
 }: Props) {
@@ -24,7 +26,10 @@ export default function ApplicationForm({
   const [fields, setFields] = useState<Record<string, string[]>>({});
   useEffect(() => {
     dialog.current?.showModal();
-  }, []);
+    dialog.current
+      ?.querySelector<HTMLInputElement>(`#${initialFocus}`)
+      ?.focus();
+  }, [initialFocus]);
   function update(key: keyof ApplicationInput, value: string) {
     setInput((previous) => ({ ...previous, [key]: value }));
   }
@@ -66,7 +71,7 @@ export default function ApplicationForm({
           {required && " *"}
         </label>
         <input
-          autoFocus={name === "company"}
+          autoFocus={name === initialFocus}
           id={name}
           className={`form-control ${fields[name] ? "is-invalid" : ""}`}
           type={type}

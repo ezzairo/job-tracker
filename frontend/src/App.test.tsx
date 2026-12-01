@@ -106,3 +106,93 @@ test("shows a load error and allows retry", async () => {
     await screen.findByRole("button", { name: "Example GmbH" }),
   ).toBeInTheDocument();
 });
+
+test.each([
+  ["View all applications", "All applications", true],
+  ["View applied applications", "Applied", true],
+  ["View interview applications", "Interview", false],
+  ["View offer applications", "Offer", false],
+])(
+  "dashboard action %s opens the correct list and clears stale search",
+  async (action, filter, hasSample) => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("button", { name: "Example GmbH" });
+    await user.type(screen.getByRole("searchbox"), "unmatched");
+    await user.click(screen.getByRole("button", { name: action as string }));
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(
+      screen.getByRole("button", { name: filter as string }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("heading", { name: /Your applications/ }),
+    ).toHaveFocus();
+    expect(!!screen.queryByRole("button", { name: "Example GmbH" })).toBe(
+      hasSample,
+    );
+    expect(
+      screen.queryByRole("region", { name: "Application statistics" }),
+    ).not.toBeInTheDocument();
+  },
+);
+
+test("chart status works with the keyboard, including an empty status", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByRole("button", { name: "Example GmbH" });
+  screen.getByRole("button", { name: "Show rejected applications" }).focus();
+  await user.keyboard("{Enter}");
+  expect(
+    screen.getByRole("button", { name: "Rejected" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("No matching applications")).toBeInTheDocument();
+});
+
+test("follow-up action focuses the date and saves it with the existing application", async () => {
+  const user = userEvent.setup();
+  vi.mocked(api.save).mockResolvedValue({
+    ...sample,
+    follow_up_on: "2026-12-15",
+  });
+  render(<App />);
+  await screen.findByRole("button", { name: "Example GmbH" });
+  await user.click(
+    screen.getByRole("button", { name: "Choose an application" }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Set follow-up for Example GmbH" }),
+  );
+  const date = screen.getByLabelText("Follow-up date");
+  expect(date).toHaveFocus();
+  await user.type(date, "2026-12-15");
+  await user.click(screen.getByRole("button", { name: "Save application" }));
+  await waitFor(() =>
+    expect(api.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        company: sample.company,
+        status: sample.status,
+        follow_up_on: "2026-12-15",
+      }),
+      sample.id,
+    ),
+  );
+  expect(
+    await screen.findByRole("button", {
+      name: "Change follow-up for Example GmbH",
+    }),
+  ).toHaveTextContent("15 Dec 2026");
+});
+
+test("the empty follow-up action starts a first application", async () => {
+  vi.mocked(api.list).mockResolvedValue([]);
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByText("Your journey starts with one application.");
+  await user.click(
+    screen.getByRole("button", { name: "Add an application" }),
+  );
+  expect(
+    screen.getByRole("dialog", { name: "New application" }),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Company *")).toHaveFocus();
+});
