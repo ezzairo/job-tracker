@@ -1,0 +1,81 @@
+:root {
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #26362f;
+  background: #f6f7f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  background: #f6f7f2;
+  color: #26362f;
+  font-size: 14px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button,
+a,
+input,
+textarea,
+select {
+  outline-offset: 4px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+a {
+  color: inherit;
+}
+* {
+  box-sizing: border-box;
+}
+.btn {
+  font-size: 13px;
+  padding: 11px 17px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.btn-primary {
+  --bs-btn-bg: #2d684f;
+  --bs-btn-border-color: #2d684f;
+  --bs-btn-hover-bg: #20543e;
+  --bs-btn-hover-border-color: #20543e;
+  --bs-btn-active-bg: #20543e;
+  --bs-btn-disabled-bg: #2d684f;
+  --bs-btn-disabled-border-color: #2d684f;
+}
+.form-control,
+.form-select {
+  font-size: 14px;
+  border-color: #dce2d9;
+  padding: 10px;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: #639879;
+  box-shadow: 0 0 0 3px #2d684f18;
+}
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+}
