@@ -1,10 +1,12 @@
 # Nextstep — Job Tracker
 
-A personal job application tracker for Mohamed Ezzairoudy's Ausbildung search in Germany. Keep opportunities, application dates, follow-ups, and notes in one place.
+A full-stack application for organizing a personal job search. Track opportunities, application statuses, follow-up dates, and notes in one workspace.
 
 **Stack:** React 19 · TypeScript · Vite · Bootstrap 5 · Laravel 12 · MySQL 8.4.
 
-This is a portfolio learning project developed with Codex assistance. Mohamed should review and understand each part before describing his contribution in interviews. It is separate from his independently built final-year Permis-Projekt.
+**Author:** Mohamed Ezzairoudy. Built with Codex assistance as a portfolio learning project.
+
+**Status:** working local MVP. Includes a React interface, a Laravel REST API, persistent MySQL storage, automated tests, and a Docker development setup. No public live demo is currently hosted.
 
 ![Nextstep dashboard with fictional example applications](docs/dashboard.png)
 
@@ -26,12 +28,12 @@ This is a portfolio learning project developed with Codex assistance. Mohamed sh
 
 Install Git and [Docker Desktop](https://www.docker.com/products/docker-desktop/), then start Docker Desktop. Use Docker Compose v2. You do not need to install PHP, Composer, Node, or MySQL on your computer for this option.
 
-In GitHub Desktop, check out the project branch (or `main` after the pull request is merged), then **Repository → Open in Terminal**. Alternatively:
+In GitHub Desktop, clone the repository and select `main`, then **Repository → Open in Terminal**. Alternatively:
 
 ```sh
 git clone https://github.com/ezzairo/job-tracker.git
 cd job-tracker
-git switch feat/job-tracker-mvp
+git switch main
 ```
 
 1. Copy `backend/.env.example` to `backend/.env`. You can do this in your file manager. In PowerShell:
@@ -70,6 +72,8 @@ Stop the app with `docker compose down`. Your records remain in the named MySQL 
 
 ### Troubleshooting
 
+- On Windows, keep the checkout outside OneDrive if installation or requests are slow. If Composer extraction times out, rerun installation with `docker compose run --rm --no-deps -e COMPOSER_PROCESS_TIMEOUT=1800 api composer install --no-interaction`.
+- If requests fail after restarting Docker, check that all services are running with `docker compose ps -a`. The first Laravel request can be slower while the application starts.
 - A port is occupied: stop the other program using 5173 or 8000 before restarting.
 - A container stops: run `docker compose ps` and `docker compose logs api db frontend`.
 - Missing application key: repeat the `key:generate` command above.
